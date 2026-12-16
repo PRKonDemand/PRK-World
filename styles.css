@@ -136,3 +136,52 @@ body {
     padding: 6px 9px;
   }
 }
+
+
+/* Compact in-game exploration controls. */
+.control-toggle,
+.control-action {
+  appearance: none;
+  border: 1px solid var(--edge);
+  border-radius: 10px;
+  color: var(--ink);
+  background: rgba(10, 18, 30, 0.88);
+  font: inherit;
+  font-size: 13px;
+  padding: 10px 13px;
+  min-height: 42px;
+  cursor: pointer;
+  touch-action: manipulation;
+  pointer-events: auto;
+}
+.control-toggle {
+  position: absolute;
+  right: 14px;
+  top: 64px;
+  font-weight: 700;
+}
+.control-panel {
+  position: absolute;
+  right: 14px;
+  top: 114px;
+  width: min(230px, calc(100vw - 28px));
+  display: grid;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid var(--edge);
+  border-radius: 13px;
+  background: rgba(7, 14, 25, 0.94);
+  backdrop-filter: blur(10px);
+  pointer-events: auto;
+}
+.control-panel[hidden],
+.flight-actions[hidden] { display: none; }
+.control-panel-title { font-size: 14px; font-weight: 700; }
+.control-action { width: 100%; text-align: left; }
+.flight-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.flight-actions .control-action { text-align: center; padding-inline: 6px; font-size: 12px; }
+.control-note { color: rgba(234, 241, 248, 0.68); font-size: 11px; line-height: 1.4; }
+@media (max-width: 620px) {
+  .control-toggle { top: 14px; right: 14px; }
+  .control-panel { top: 64px; right: 14px; }
+}
