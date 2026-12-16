@@ -1,0 +1,138 @@
+:root {
+  color-scheme: dark;
+  --ink: #eaf1f8;
+  --panel: rgba(10, 18, 30, 0.62);
+  --edge: rgba(255, 255, 255, 0.14);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  overflow: hidden;
+  background: #0b1220;
+  color: var(--ink);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+#scene {
+  display: block;
+  width: 100vw;
+  height: 100vh;
+  touch-action: none;
+}
+
+.hud {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 5;
+}
+
+.hint {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  max-width: 340px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--panel);
+  border: 1px solid var(--edge);
+  backdrop-filter: blur(8px);
+  font-size: 13px;
+  line-height: 1.5;
+  transition: opacity 0.8s ease;
+}
+
+.hint.faded {
+  opacity: 0.12;
+}
+
+.hint-title {
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  margin-bottom: 6px;
+}
+
+.hint-row b {
+  display: inline-block;
+  min-width: 58px;
+  color: #8fd0ff;
+  font-weight: 600;
+}
+
+.stats {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: var(--panel);
+  border: 1px solid var(--edge);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.stamp {
+  position: absolute;
+  right: 12px;
+  bottom: 10px;
+  font-size: 11px;
+  color: rgba(234, 241, 248, 0.55);
+  font-variant-numeric: tabular-nums;
+}
+
+.loading {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(circle at 50% 40%, #16243a, #070b12 70%);
+  color: var(--ink);
+  font-size: 16px;
+  letter-spacing: 0.04em;
+  transition: opacity 0.5s ease;
+}
+
+.loading.hidden {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.loading.error {
+  color: #ff9a9a;
+  font-size: 14px;
+  padding: 24px;
+  text-align: center;
+}
+
+@media (max-width: 620px) {
+  .hint {
+    max-width: calc(100vw - 28px);
+    font-size: 11px;
+    padding: 9px 11px;
+  }
+  .hint-title {
+    font-size: 13px;
+    margin-bottom: 4px;
+  }
+  .hint-row b {
+    min-width: 46px;
+  }
+  .stats {
+    top: auto;
+    bottom: 30px;
+    left: 12px;
+    right: auto;
+    font-size: 10px;
+    padding: 6px 9px;
+  }
+}
