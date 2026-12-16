@@ -8,11 +8,13 @@ import { addSolidBox } from './boxes.js';
 import { makeWindowTexture, makeFacadeTexture } from '../core/textures.js';
 import { mulberry32, randRange, randInt, pick } from '../core/math.js';
 
-const BRIDGE_CORRIDOR = 46;
+// Both bridge crossings need a clear corridor, ramps included.
+const BRIDGE_CORRIDORS = [0, -520];
+const BRIDGE_CORRIDOR_HALF_WIDTH = 46;
 // Landmark towers need clear ground, otherwise a grid block can grow into them.
 const LANDMARK_KEEPOUT = [
-  { x: 250, z: -180, r: 92 },
-  { x: 430, z: 250, r: 74 },
+  { x: 250, z: -180, r: 110 },
+  { x: 430, z: 250, r: 95 },
 ];
 
 export function createBuildings(scene, physics) {
@@ -51,9 +53,17 @@ export function createBuildings(scene, physics) {
 
   const { halfExtent, blockSize, streetWidth } = CONFIG.city;
   const riverHalf = CONFIG.river.halfWidth;
-  const maxFootprint = blockSize - streetWidth - 14;
+  // Footprints (podium included) must stay inside their block so buildings
+  // never grow across the streets between blocks.
+  const maxFootprint = blockSize - streetWidth - 28;
   const reserved = (x, z) => {
-    if (Math.abs(z) < BRIDGE_CORRIDOR && Math.abs(x) < 260) return true;
+    for (const corridorZ of BRIDGE_CORRIDORS) {
+      if (Math.abs(z - corridorZ) < BRIDGE_CORRIDOR_HALF_WIDTH && Math.abs(x) < 260) {
+        return true;
+      }
+    }
+    // Keep the player spawn clear.
+    if (Math.hypot(x - CONFIG.player.startX, z - CONFIG.player.startZ) < 70) return true;
     for (const zone of LANDMARK_KEEPOUT) {
       if (Math.hypot(x - zone.x, z - zone.z) < zone.r) return true;
     }
@@ -78,15 +88,19 @@ export function createBuildings(scene, physics) {
     });
 
     // Main shaft, sometimes in two setbacks so the skyline is not a box field.
+    // Each tier takes a share of the height that is actually left, and the
+    // final tier takes exactly the remainder, so the tower tops out at the
+    // requested height instead of overshooting it.
     const tiers = height > 90 ? randInt(random, 2, 3) : randInt(random, 1, 2);
     let baseY = podiumHeight;
     let tierWidth = width;
     let tierDepth = depth;
-    const totalRemaining = height - podiumHeight;
 
     for (let tier = 0; tier < tiers; tier += 1) {
+      const remainingHeight = height - baseY;
+      if (remainingHeight <= 0) break;
       const share = tier === tiers - 1 ? 1 : randRange(random, 0.45, 0.7);
-      const tierHeight = Math.max(8, totalRemaining * share);
+      const tierHeight = Math.min(remainingHeight, Math.max(8, remainingHeight * share));
       addSolidBox(scene, physics, {
         x, y: baseY + tierHeight / 2, z,
         w: tierWidth, h: tierHeight, d: tierDepth,
@@ -95,7 +109,6 @@ export function createBuildings(scene, physics) {
       baseY += tierHeight;
       tierWidth *= randRange(random, 0.72, 0.9);
       tierDepth *= randRange(random, 0.72, 0.9);
-      if (baseY > height) break;
     }
 
     // Roof cap (no collider - it is only a visual lip).
@@ -140,11 +153,17 @@ export function createBuildings(scene, physics) {
     count += 1;
   }
 
+  // Building columns sit at block centres, halfway between the road lines
+  // (roads run at x = -220, 170, 300, ... and z = -870, -740, ...), so the
+  // street grid stays clear for walking and, later, driving.
+  const blockCentresZ = [];
+  for (let z = -805; z <= 805; z += blockSize) blockCentresZ.push(z);
+
   // --- West grid: mid-rise blocks behind the Bund ---
-  for (let x = -(riverHalf + 150); x > -halfExtent; x -= blockSize) {
-    for (let z = -880; z <= 880; z += blockSize) {
-      const bx = x + randRange(random, -14, 14);
-      const bz = z + randRange(random, -14, 14);
+  for (let x = -285; x > -halfExtent; x -= blockSize) {
+    for (const z of blockCentresZ) {
+      const bx = x + randRange(random, -5, 5);
+      const bz = z + randRange(random, -5, 5);
       if (reserved(bx, bz)) continue;
       if (random() < 0.12) continue; // occasional open lot / park
 
@@ -157,10 +176,10 @@ export function createBuildings(scene, physics) {
   }
 
   // --- East grid: Pudong. Tallest towers stand closest to the water. ---
-  for (let x = riverHalf + 110; x < halfExtent; x += blockSize) {
-    for (let z = -880; z <= 880; z += blockSize) {
-      const bx = x + randRange(random, -14, 14);
-      const bz = z + randRange(random, -14, 14);
+  for (let x = 235; x < halfExtent; x += blockSize) {
+    for (const z of blockCentresZ) {
+      const bx = x + randRange(random, -5, 5);
+      const bz = z + randRange(random, -5, 5);
       if (reserved(bx, bz)) continue;
       if (random() < 0.08) continue;
 
