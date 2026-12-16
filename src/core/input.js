@@ -14,6 +14,9 @@ export class Input {
     this.jumpQueued = false;
     this.sprint = false;
     this.anyInput = false;
+    this.swipeEnabled = true;
+    this.flyMode = false;
+    this.flyVertical = 0;
 
     this._pointers = new Map();
     this._joyPointer = null;
@@ -78,7 +81,7 @@ export class Input {
       this._joyPointer = event.pointerId;
       this._joyOrigin = { x: event.clientX, y: event.clientY };
       this.joystick = { x: 0, y: 0, active: true };
-    } else {
+    } else if (this.swipeEnabled) {
       this._camPointer = event.pointerId;
       this._camLast = { x: event.clientX, y: event.clientY };
     }
@@ -104,7 +107,7 @@ export class Input {
       return;
     }
 
-    if (event.pointerId === this._camPointer) {
+    if (this.swipeEnabled && event.pointerId === this._camPointer) {
       this.lookDelta.x += event.clientX - this._camLast.x;
       this.lookDelta.y += event.clientY - this._camLast.y;
       this._camLast = { x: event.clientX, y: event.clientY };
@@ -152,6 +155,11 @@ export class Input {
   }
 
   consumeLook() {
+    if (!this.swipeEnabled) {
+      this.lookDelta.x = 0;
+      this.lookDelta.y = 0;
+      return { x: 0, y: 0 };
+    }
     const delta = { x: this.lookDelta.x, y: this.lookDelta.y };
     this.lookDelta.x = 0;
     this.lookDelta.y = 0;
