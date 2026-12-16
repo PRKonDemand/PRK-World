@@ -76,7 +76,9 @@ export function createBridges(scene, physics) {
     for (const side of [-1, 1]) {
       addSolidBox(scene, physics, {
         x: side * (halfSpan + rampLength / 2),
-        y: deckTopY / 2,
+        // Lowered by half the deck thickness so the ramp's top surface
+        // meets the ground and the deck flush, with no lip to jump over.
+        y: deckTopY / 2 - deckThickness / 2,
         z,
         w: rampLengthFull,
         h: deckThickness,
@@ -89,7 +91,7 @@ export function createBridges(scene, physics) {
       for (const railSide of [-1, 1]) {
         addSolidBox(scene, physics, {
           x: side * (halfSpan + rampLength / 2),
-          y: deckTopY / 2 + 0.7,
+          y: deckTopY / 2 + 0.1,
           z: z + railSide * (width / 2 - 0.3),
           w: rampLengthFull,
           h: 1.2,

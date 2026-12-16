@@ -18,7 +18,7 @@ export function createBirds(scene) {
   });
 
   const bodyGeometry = new THREE.ConeGeometry(0.45, 1.8, 6);
-  bodyGeometry.rotateX(Math.PI / 2); // point along -Z
+  bodyGeometry.rotateX(-Math.PI / 2); // cone tip points along -Z (forward)
   const wingGeometry = new THREE.PlaneGeometry(2.4, 0.7);
   wingGeometry.translate(1.2, 0, 0); // pivot at the body
 

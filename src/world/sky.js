@@ -2,8 +2,38 @@
 
 import * as THREE from '../../vendor/three.module.js';
 
+// Small procedural gradient environment so standard materials (especially
+// the water) have something realistic to reflect without image files.
+function makeEnvironmentTexture() {
+  const canvas = document.createElement('canvas');
+  canvas.width = 512;
+  canvas.height = 256;
+  const ctx = canvas.getContext('2d');
+  const gradient = ctx.createLinearGradient(0, 0, 0, 256);
+  gradient.addColorStop(0, '#2f6fb8');
+  gradient.addColorStop(0.45, '#9fc3dd');
+  gradient.addColorStop(0.55, '#d9e6ee');
+  gradient.addColorStop(0.62, '#7d8a90');
+  gradient.addColorStop(1, '#4a545c');
+  ctx.fillStyle = gradient;
+  ctx.fillRect(0, 0, 512, 256);
+  // Bright sun patch for specular highlights on the water.
+  const sun = ctx.createRadialGradient(360, 70, 4, 360, 70, 90);
+  sun.addColorStop(0, 'rgba(255,246,220,1)');
+  sun.addColorStop(0.25, 'rgba(255,238,200,0.55)');
+  sun.addColorStop(1, 'rgba(255,238,200,0)');
+  ctx.fillStyle = sun;
+  ctx.fillRect(0, 0, 512, 256);
+
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.mapping = THREE.EquirectangularReflectionMapping;
+  texture.colorSpace = THREE.SRGBColorSpace;
+  return texture;
+}
+
 export function createSky(scene) {
   scene.fog = new THREE.Fog(0xc3d3dd, 320, 2400);
+  scene.environment = makeEnvironmentTexture();
 
   const skyGeometry = new THREE.SphereGeometry(3200, 32, 16);
   const skyMaterial = new THREE.ShaderMaterial({
@@ -52,6 +82,7 @@ export function createSky(scene) {
   const sun = new THREE.DirectionalLight(0xfff3e0, 2.1);
   sun.position.set(320, 520, 240);
   sun.castShadow = true;
+  sun.userData.shadowCaster = true;
   sun.shadow.mapSize.set(2048, 2048);
   sun.shadow.camera.near = 1;
   sun.shadow.camera.far = 1600;
@@ -65,12 +96,14 @@ export function createSky(scene) {
   scene.add(sun);
   scene.add(sun.target);
 
-  // Keep the shadow box around the player so a 4 km world still gets sharp shadows.
+  // Keep the shadow box and the sky dome around the player so a 4 km world
+  // still gets sharp shadows and a correct horizon at the edges.
   const sunOffset = new THREE.Vector3(320, 520, 240);
   function update(playerPosition) {
     sun.target.position.copy(playerPosition);
     sun.position.copy(playerPosition).add(sunOffset);
     sun.target.updateMatrixWorld();
+    sky.position.set(playerPosition.x, 0, playerPosition.z);
   }
 
   return { sky, sun, hemi, update };
