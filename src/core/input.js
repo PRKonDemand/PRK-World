@@ -18,6 +18,7 @@ export class Input {
     this.swipeEnabled = true;
     this.flyMode = false;
     this.flyVertical = 0;
+    this.moveSpeedMultiplier = 1;
 
     this._element = null;
     this._pointers = new Map();

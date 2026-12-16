@@ -62,6 +62,7 @@ async function start() {
       onFlyVertical: (value) => { input.flyVertical = value; },
       onJoystick: (x, y, active) => input.setJoystick(x, y, active),
       onRun: (held) => { input.runHeld = held; },
+      onMoveSpeedChange: (multiplier) => { input.moveSpeedMultiplier = multiplier; },
       onJump: () => input.queueJump(),
       onCameraCycle: () => camera.cycleMode(),
       onQuality: (level) => engine.setQuality(level),

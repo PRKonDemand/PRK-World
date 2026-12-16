@@ -97,36 +97,6 @@ body {
 }
 
 /* ---------- Hint / stats / stamp ---------- */
-.hint {
-  position: absolute;
-  top: 160px;
-  left: 14px;
-  max-width: 270px;
-  padding: 11px 13px;
-  border-radius: 14px;
-  background: var(--panel);
-  border: 1px solid var(--edge);
-  backdrop-filter: blur(8px);
-  font-size: 12.5px;
-  line-height: 1.55;
-  transition: opacity 0.8s ease;
-}
-.hint.faded {
-  opacity: 0.1;
-}
-.hint-title {
-  font-size: 15px;
-  font-weight: 700;
-  letter-spacing: 0.02em;
-  margin-bottom: 5px;
-  color: #9fdcff;
-}
-.hint-row b {
-  display: inline-block;
-  min-width: 42px;
-  color: var(--neon);
-  font-weight: 700;
-}
 .stats {
   position: absolute;
   top: 74px;
@@ -331,6 +301,26 @@ body {
   margin-top: 9px;
   text-align: center;
 }
+.speed-label {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 18px;
+}
+.speed-label span {
+  color: var(--ink);
+  font-size: 13px;
+  letter-spacing: 0;
+}
+.speed-slider {
+  display: block;
+  width: 100%;
+  height: 30px;
+  margin: 4px 0 12px;
+  accent-color: var(--neon);
+  cursor: pointer;
+  touch-action: pan-y;
+}
 .settings-close {
   background: rgba(53, 182, 255, 0.3);
 }
@@ -427,12 +417,6 @@ body {
     width: 104px;
     height: 104px;
   }
-  .hint {
-    top: 128px;
-    max-width: 210px;
-    font-size: 11px;
-    padding: 9px 11px;
-  }
   .stats {
     top: 70px;
     font-size: 10px;
@@ -488,9 +472,6 @@ body {
   .minimap {
     width: 88px;
     height: 88px;
-  }
-  .hint {
-    display: none;
   }
   .joystick {
     width: 104px;

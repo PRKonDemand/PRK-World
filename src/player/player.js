@@ -9,7 +9,7 @@ import * as THREE from '../../vendor/three.module.js';
 import { CONFIG } from '../config.js';
 import { clamp, damp } from '../core/math.js';
 
-const FLY_VERTICAL_SPEED = 9;
+const FLY_VERTICAL_SPEED = 18;
 
 function makePrkBackTexture() {
   const canvas = document.createElement('canvas');
@@ -208,6 +208,8 @@ export class Player {
     const baseSpeed = input.sprint ? CONFIG.player.sprintSpeed : CONFIG.player.walkSpeed;
     const speed =
       baseSpeed *
+      2 *
+      (input.moveSpeedMultiplier || 1) *
       (this.swimming && !input.flyMode ? CONFIG.player.swimSpeedScale : 1) *
       (input.flyMode ? 1.6 : 1);
 
