@@ -26,30 +26,37 @@ export function createBuildings(scene, physics) {
   group.name = 'buildings';
   scene.add(group);
 
-  const glassMaterials = [0x9dc0d6, 0x7fa3b8, 0xb0c4d0, 0x8c9fae].map(
+  // A varied but coordinated palette keeps the skyline from looking monochrome.
+  const glassMaterials = [0x78a9c8, 0x4f91a8, 0x91b8c4, 0x8c9bb8, 0xb09a78].map(
     (color) =>
       new THREE.MeshStandardMaterial({
         map: windowTexture,
         color,
-        roughness: 0.55,
-        metalness: 0.12,
-        emissive: 0x0b0d12,
-        emissiveIntensity: 1,
+        roughness: 0.48,
+        metalness: 0.18,
+        emissive: 0x101a25,
+        emissiveIntensity: 0.8,
       }),
   );
 
-  const stoneMaterials = [0xd8cfbc, 0xcac0ac, 0xc2b8a5, 0xded5c4].map(
+  const stoneMaterials = [0xd8c5a5, 0xc98f70, 0xb9b49a, 0xd2b7a0, 0xaebcaa, 0xe0d4bd].map(
     (color) =>
       new THREE.MeshStandardMaterial({
         map: facadeTexture,
         color,
-        roughness: 0.85,
-        metalness: 0.05,
+        roughness: 0.82,
+        metalness: 0.04,
       }),
   );
 
-  const roofMaterial = new THREE.MeshStandardMaterial({ color: 0x555b62, roughness: 0.8 });
-  const corniceMaterial = new THREE.MeshStandardMaterial({ color: 0xe4dccb, roughness: 0.75 });
+  const roofMaterials = [0x505b66, 0x66564f, 0x53645f, 0x6b6255].map(
+    (color) => new THREE.MeshStandardMaterial({ color, roughness: 0.82 }),
+  );
+  const roofMaterial = roofMaterials[0];
+  const corniceMaterial = new THREE.MeshStandardMaterial({ color: 0xe8ddc9, roughness: 0.75 });
+  const podiumAccentMaterials = [0x647f91, 0x8a705f, 0x667d72].map(
+    (color) => new THREE.MeshStandardMaterial({ color, roughness: 0.72, metalness: 0.08 }),
+  );
 
   const { halfExtent, blockSize, streetWidth } = CONFIG.city;
   const riverHalf = CONFIG.river.halfWidth;
@@ -83,7 +90,7 @@ export function createBuildings(scene, physics) {
     addSolidBox(scene, physics, {
       x, y: podiumHeight / 2, z,
       w: podiumWidth, h: podiumHeight, d: podiumDepth,
-      material: glass ? roofMaterial : material,
+      material: glass ? pick(random, podiumAccentMaterials) : material,
       parent: group,
     });
 
@@ -115,7 +122,7 @@ export function createBuildings(scene, physics) {
     addSolidBox(scene, physics, {
       x, y: baseY + 1, z,
       w: tierWidth * 1.05, h: 2, d: tierDepth * 1.05,
-      material: roofMaterial, collider: false, parent: group,
+      material: glass ? pick(random, roofMaterials) : roofMaterial, collider: false, parent: group,
     });
 
     count += 1;
