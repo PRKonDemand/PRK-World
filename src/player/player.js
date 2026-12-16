@@ -103,7 +103,7 @@ export class Player {
     this.swimming = overWater && this.position.y < this.river.waterY + 1.4;
 
     const baseSpeed = input.sprint ? CONFIG.player.sprintSpeed : CONFIG.player.walkSpeed;
-    const speed = baseSpeed * (this.swimming ? CONFIG.player.swimSpeedScale : 1);
+    const speed = baseSpeed * (this.swimming ? CONFIG.player.swimSpeedScale : 1) * (input.flyMode ? 1.6 : 1);
 
     // Camera-relative movement.
     const forwardX = -Math.sin(cameraYaw);
@@ -125,7 +125,9 @@ export class Player {
       this.facingTarget = Math.atan2(-dirX, -dirZ);
     }
 
-    if (input.consumeJump()) {
+    if (input.flyMode) {
+      this.velocityY = 0;
+    } else if (input.consumeJump()) {
       if (this.grounded) {
         this.velocityY = CONFIG.player.jumpSpeed;
         this.grounded = false;
@@ -134,7 +136,11 @@ export class Player {
       }
     }
 
-    if (this.swimming) {
+    if (input.flyMode) {
+      this.velocityY = input.flyVertical;
+      if (input.keys.has('Space')) this.velocityY = 1;
+      if (input.keys.has('ControlLeft') || input.keys.has('ControlRight')) this.velocityY = -1;
+    } else if (this.swimming) {
       // Buoyancy: push up to the surface, drag caps the rise speed.
       this.velocityY += 26 * dt;
       if (this.velocityY > 2.5) this.velocityY = 2.5;
