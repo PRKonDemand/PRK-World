@@ -40,6 +40,14 @@ async function start() {
     const player = new Player(physics, engine.scene, river);
     const camera = new ThirdPersonCamera(engine.camera, physics, player.collider);
 
+    hud.setActions({
+      onSwipeToggle: () => { input.swipeEnabled = !input.swipeEnabled; },
+      getSwipeEnabled: () => input.swipeEnabled,
+      onFlyToggle: () => { input.flyMode = !input.flyMode; input.flyVertical = 0; },
+      getFlyMode: () => input.flyMode,
+      onFlyVertical: (value) => { input.flyVertical = value; },
+    });
+
     let accumulator = 0;
     let hudElapsed = 0;
     const fixedStep = 1 / 60;
