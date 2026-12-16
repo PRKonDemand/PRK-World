@@ -13,6 +13,7 @@ export class Input {
     this.zoomDelta = 0;
     this.jumpQueued = false;
     this.sprint = false;
+    this.runHeld = false;
     this.anyInput = false;
     this.swipeEnabled = true;
     this.flyMode = false;
@@ -57,6 +58,7 @@ export class Input {
       this.joystick = { x: 0, y: 0, active: false };
       this.jumpQueued = false;
       this.flyVertical = 0;
+      this.runHeld = false;
     });
 
     element.addEventListener('contextmenu', (event) => event.preventDefault());
@@ -206,10 +208,22 @@ export class Input {
     // Sprint is Shift, or a fully-pushed joystick. Keyboard movement alone
     // has magnitude 1 and must not count as sprinting.
     this.sprint =
+      this.runHeld ||
       this.keys.has('ShiftLeft') ||
       this.keys.has('ShiftRight') ||
       joystickMagnitude > 0.92;
     return { x, y };
+  }
+
+  // The on-screen joystick drives the same state as canvas touch.
+  setJoystick(x, y, active) {
+    this.joystick = { x, y, active };
+    if (active) this.anyInput = true;
+  }
+
+  queueJump() {
+    this.jumpQueued = true;
+    this.anyInput = true;
   }
 
   consumeLook() {

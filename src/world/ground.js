@@ -17,7 +17,8 @@ export function createGround(scene, physics) {
   const thickness = 14;
 
   const texture = makeGroundTexture();
-  texture.repeat.set(220, 220);
+  // UVs below already scale by world size; a texture repeat on top of
+  // that would double-scale the noise into shimmering aliasing.
   const material = new THREE.MeshStandardMaterial({
     map: texture,
     color: 0xa8adb4,

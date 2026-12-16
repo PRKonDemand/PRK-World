@@ -47,22 +47,40 @@ async function start() {
     mergeStaticGroup(towers.group);
     mergeStaticGroup(bridges.group);
 
+    // Default graphics quality: High.
+    engine.setQuality('high');
+
     const player = new Player(physics, engine.scene, river);
     const camera = new ThirdPersonCamera(engine.camera, physics, player.collider);
 
+    let paused = false;
     hud.setActions({
       onSwipeToggle: () => { input.swipeEnabled = !input.swipeEnabled; },
       getSwipeEnabled: () => input.swipeEnabled,
       onFlyToggle: () => { input.flyMode = !input.flyMode; input.flyVertical = 0; },
       getFlyMode: () => input.flyMode,
       onFlyVertical: (value) => { input.flyVertical = value; },
+      onJoystick: (x, y, active) => input.setJoystick(x, y, active),
+      onRun: (held) => { input.runHeld = held; },
+      onJump: () => input.queueJump(),
+      onCameraCycle: () => camera.cycleMode(),
+      onQuality: (level) => engine.setQuality(level),
+      onPauseToggle: (isPaused) => {
+        paused = isPaused;
+        if (paused) {
+          input.keys.clear();
+          input.runHeld = false;
+          input.flyVertical = 0;
+        }
+      },
     });
 
     let accumulator = 0;
-    let hudElapsed = 0;
     const fixedStep = CONFIG.physics.fixedStep;
 
     engine.onUpdate((frameDelta) => {
+      if (paused) return;
+
       accumulator = Math.min(accumulator + frameDelta, fixedStep * 5);
 
       while (accumulator >= fixedStep) {
@@ -71,25 +89,26 @@ async function start() {
         accumulator -= fixedStep;
       }
 
-      player.syncVisual();
+      player.syncVisual(frameDelta);
       camera.update(frameDelta, player.eyePosition, input);
       river.update(frameDelta);
       birds.update(frameDelta);
       sky.update(player.position);
 
-      hudElapsed += frameDelta;
-      if (hudElapsed >= 0.2) {
-        hud.update({
-          fps: engine.fps,
-          position: player.position,
-          grounded: player.grounded,
-          swimming: player.swimming,
-        });
-        hudElapsed = 0;
-      }
+      hud.update({
+        fps: engine.fps,
+        position: player.position,
+        grounded: player.grounded,
+        swimming: player.swimming,
+        flyMode: input.flyMode,
+        joystick: input.joystick,
+        yaw: camera.yaw,
+        boats: river.boats,
+      });
     });
 
     camera.update(0, player.eyePosition, input);
+    player.syncVisual(0);
     hud.ready();
     engine.start();
 

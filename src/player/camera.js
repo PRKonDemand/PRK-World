@@ -1,5 +1,6 @@
 // Third-person camera. Swipe / drag on the right of the screen to look around,
-// mouse wheel or a two-finger pinch to zoom.
+// mouse wheel or a two-finger pinch to zoom. The camera button cycles through
+// follow distances.
 //
 // A ray is cast from the player towards the wanted camera position, so the
 // camera never ends up inside a building.
@@ -8,6 +9,13 @@ import * as THREE from '../../vendor/three.module.js';
 import { CONFIG } from '../config.js';
 import { clamp, damp } from '../core/math.js';
 
+export const CAMERA_MODES = [
+  { name: 'Standard', distance: 10, targetHeight: 1.1 },
+  { name: 'Close', distance: 5.5, targetHeight: 1.35 },
+  { name: 'Wide', distance: 17, targetHeight: 2.1 },
+  { name: 'Action', distance: 3.4, targetHeight: 1.0 },
+];
+
 export class ThirdPersonCamera {
   constructor(camera, physics, playerCollider) {
     this.camera = camera;
@@ -15,13 +23,24 @@ export class ThirdPersonCamera {
     this.playerCollider = playerCollider;
     this.yaw = CONFIG.camera.startYaw;
     this.pitch = CONFIG.camera.pitch;
-    this.distance = CONFIG.camera.distance;
-    this.currentDistance = CONFIG.camera.distance;
+    this.modeIndex = 0;
+    this.distance = CAMERA_MODES[0].distance;
+    this.targetHeight = CAMERA_MODES[0].targetHeight;
+    this.currentDistance = this.distance;
     this.position = new THREE.Vector3();
     this.lookTarget = new THREE.Vector3();
     this.initialised = false;
     this._ray = null;
     this._direction = new THREE.Vector3();
+    this._offset = new THREE.Vector3();
+  }
+
+  cycleMode() {
+    this.modeIndex = (this.modeIndex + 1) % CAMERA_MODES.length;
+    const mode = CAMERA_MODES[this.modeIndex];
+    this.distance = mode.distance;
+    this.targetHeight = mode.targetHeight;
+    return mode;
   }
 
   // How far the camera can sit before it hits scenery.
@@ -59,7 +78,7 @@ export class ThirdPersonCamera {
 
     this.lookTarget.set(
       playerPosition.x,
-      playerPosition.y + CONFIG.camera.targetHeight,
+      playerPosition.y + this.targetHeight,
       playerPosition.z,
     );
 
@@ -96,6 +115,16 @@ export class ThirdPersonCamera {
       this.position.x += (desiredX - this.position.x) * t;
       this.position.y += (desiredY - this.position.y) * t;
       this.position.z += (desiredZ - this.position.z) * t;
+    }
+
+    // Hard collision clamp: smoothing must never leave the camera further
+    // from the player than the clear ray distance, or it clips into walls
+    // during fast turns.
+    this._offset.copy(this.position).sub(this.lookTarget);
+    const offsetLength = this._offset.length();
+    if (offsetLength > allowed && offsetLength > 1e-5) {
+      this._offset.multiplyScalar(allowed / offsetLength);
+      this.position.copy(this.lookTarget).add(this._offset);
     }
 
     this.camera.position.copy(this.position);
