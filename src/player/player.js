@@ -6,6 +6,8 @@ import * as THREE from '../../vendor/three.module.js';
 import { CONFIG } from '../config.js';
 import { damp } from '../core/math.js';
 
+const FLY_VERTICAL_SPEED = 9;
+
 export class Player {
   constructor(physics, scene, river) {
     this.physics = physics;
@@ -22,6 +24,7 @@ export class Player {
     this.velocityY = 0;
     this.grounded = false;
     this.swimming = false;
+    this.jumpBuffer = 0;
     this.facing = Math.PI / 2;
     this.facingTarget = this.facing;
 
@@ -77,6 +80,7 @@ export class Player {
   respawn() {
     this.position.set(CONFIG.player.startX, CONFIG.player.startY, CONFIG.player.startZ);
     this.velocityY = 0;
+    this.jumpBuffer = 0;
     this.grounded = false;
     this.body.setTranslation(
       { x: this.position.x, y: this.position.y, z: this.position.z },
@@ -92,6 +96,7 @@ export class Player {
   teleport(x, y, z) {
     this.position.set(x, y, z);
     this.velocityY = 0;
+    this.jumpBuffer = 0;
     this.body.setTranslation({ x, y, z }, true);
     this.body.setNextKinematicTranslation({ x, y, z });
   }
@@ -103,9 +108,14 @@ export class Player {
     this.swimming = overWater && this.position.y < this.river.waterY + 1.4;
 
     const baseSpeed = input.sprint ? CONFIG.player.sprintSpeed : CONFIG.player.walkSpeed;
-    const speed = baseSpeed * (this.swimming ? CONFIG.player.swimSpeedScale : 1) * (input.flyMode ? 1.6 : 1);
+    const speed =
+      baseSpeed *
+      (this.swimming && !input.flyMode ? CONFIG.player.swimSpeedScale : 1) *
+      (input.flyMode ? 1.6 : 1);
 
-    // Camera-relative movement.
+    // Camera-relative movement. Direction is normalised for facing, but the
+    // analogue magnitude is kept so a gentle joystick tilt walks slowly.
+    const moveMagnitude = Math.min(1, Math.hypot(move.x, move.y));
     const forwardX = -Math.sin(cameraYaw);
     const forwardZ = -Math.cos(cameraYaw);
     const rightX = Math.cos(cameraYaw);
@@ -120,31 +130,43 @@ export class Player {
     if (length > 1e-4) {
       dirX /= length;
       dirZ /= length;
-      stepX = dirX * speed * dt;
-      stepZ = dirZ * speed * dt;
+      stepX = dirX * speed * moveMagnitude * dt;
+      stepZ = dirZ * speed * moveMagnitude * dt;
       this.facingTarget = Math.atan2(-dirX, -dirZ);
     }
 
     if (input.flyMode) {
-      this.velocityY = 0;
       input.consumeJump(); // Do not queue a jump for when flight is switched off.
-    } else if (input.consumeJump()) {
-      if (this.grounded) {
+      this.jumpBuffer = 0;
+    } else {
+      // Small jump buffer: pressing Space just before landing still jumps.
+      if (input.consumeJump()) this.jumpBuffer = 0.15;
+      else this.jumpBuffer = Math.max(0, this.jumpBuffer - dt);
+
+      if (this.jumpBuffer > 0 && this.grounded) {
         this.velocityY = CONFIG.player.jumpSpeed;
         this.grounded = false;
-      } else if (this.swimming) {
+        this.jumpBuffer = 0;
+      } else if (this.jumpBuffer > 0 && this.swimming) {
         this.velocityY = 4.5;
+        this.jumpBuffer = 0;
       }
     }
 
     if (input.flyMode) {
-      this.velocityY = input.flyVertical;
-      if (input.keys.has('Space')) this.velocityY = 1;
-      if (input.keys.has('ControlLeft') || input.keys.has('ControlRight')) this.velocityY = -1;
+      this.velocityY = input.flyVertical * FLY_VERTICAL_SPEED;
+      if (input.keys.has('Space')) this.velocityY = FLY_VERTICAL_SPEED;
+      if (input.keys.has('ControlLeft') || input.keys.has('ControlRight')) {
+        this.velocityY = -FLY_VERTICAL_SPEED;
+      }
     } else if (this.swimming) {
-      // Buoyancy: push up to the surface, drag caps the rise speed.
-      this.velocityY += 26 * dt;
-      if (this.velocityY > 2.5) this.velocityY = 2.5;
+      // Water drag first, then buoyancy towards a floating height, so the
+      // player settles at the surface instead of bobbing in and out.
+      this.velocityY += (0 - this.velocityY) * Math.min(1, 3 * dt);
+      if (this.position.y < this.river.waterY + 0.45) {
+        this.velocityY += 26 * dt;
+        if (this.velocityY > 2.5) this.velocityY = 2.5;
+      }
     } else {
       this.velocityY += CONFIG.physics.gravity * dt;
     }
@@ -166,7 +188,8 @@ export class Player {
     this.position.z += movement.z;
 
     // Keep the player on top of the water surface instead of sinking.
-    if (this.swimming && this.position.y < this.river.waterY) {
+    // Flight mode is exempt so the player can dive below the surface.
+    if (!input.flyMode && this.swimming && this.position.y < this.river.waterY) {
       this.position.y = this.river.waterY;
       if (this.velocityY < 0) this.velocityY = 0;
     }

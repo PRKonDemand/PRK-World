@@ -1,4 +1,5 @@
 // Application bootstrap: creates the world, connects input and runs physics.
+import { CONFIG } from './config.js';
 import { Engine } from './core/engine.js';
 import { Physics } from './core/physics.js';
 import { Input } from './core/input.js';
@@ -13,6 +14,7 @@ import { createBuildings } from './world/buildings.js';
 import { createTowers } from './world/towers.js';
 import { createBridges } from './world/bridges.js';
 import { createBirds } from './world/birds.js';
+import { mergeStaticGroup } from './world/merge.js';
 
 async function start() {
   const canvas = document.getElementById('scene');
@@ -31,11 +33,19 @@ async function start() {
     const sky = createSky(engine.scene);
     createGround(engine.scene, physics);
     const river = createRiver(engine.scene, physics);
-    createRoads(engine.scene);
-    createBuildings(engine.scene, physics);
-    createTowers(engine.scene, physics);
-    createBridges(engine.scene, physics);
+    const roads = createRoads(engine.scene);
+    const buildings = createBuildings(engine.scene, physics);
+    const towers = createTowers(engine.scene, physics);
+    const bridges = createBridges(engine.scene, physics);
     const birds = createBirds(engine.scene);
+
+    // Collapse the static city into a handful of draw calls (one per
+    // material) instead of thousands of individual meshes. Colliders are
+    // untouched; they live in the physics world.
+    mergeStaticGroup(roads);
+    mergeStaticGroup(buildings.group);
+    mergeStaticGroup(towers.group);
+    mergeStaticGroup(bridges.group);
 
     const player = new Player(physics, engine.scene, river);
     const camera = new ThirdPersonCamera(engine.camera, physics, player.collider);
@@ -50,7 +60,7 @@ async function start() {
 
     let accumulator = 0;
     let hudElapsed = 0;
-    const fixedStep = 1 / 60;
+    const fixedStep = CONFIG.physics.fixedStep;
 
     engine.onUpdate((frameDelta) => {
       accumulator = Math.min(accumulator + frameDelta, fixedStep * 5);
@@ -83,10 +93,23 @@ async function start() {
     hud.ready();
     engine.start();
 
-    window.addEventListener('pagehide', () => {
+    // Survive the mobile back-forward cache: only free the physics world
+    // when the page is really going away, and restart the loop on restore.
+    let suspended = false;
+    window.addEventListener('pagehide', (event) => {
       engine.stop();
-      physics.world.free();
-    }, { once: true });
+      if (event.persisted) {
+        suspended = true;
+      } else {
+        physics.world.free();
+      }
+    });
+    window.addEventListener('pageshow', (event) => {
+      if (event.persisted && suspended) {
+        suspended = false;
+        engine.start();
+      }
+    });
   } catch (error) {
     console.error('PRK World failed to start:', error);
     hud.fail(`Unable to start PRK World. ${error?.message || error}`);
