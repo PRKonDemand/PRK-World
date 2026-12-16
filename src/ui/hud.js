@@ -48,18 +48,7 @@ export class HUD {
     this.root.appendChild(this.topRight);
     this.pauseButton = this.topRight.querySelector('[data-action="pause"]');
 
-    // --- Hint, stats, stamp ---
-    this.hint = document.createElement('div');
-    this.hint.className = 'hint';
-    this.hint.innerHTML = `
-      <div class="hint-title">PRK World</div>
-      <div class="hint-row"><b>Move</b> joystick or WASD</div>
-      <div class="hint-row"><b>Look</b> drag the right side of the screen</div>
-      <div class="hint-row"><b>Run</b> hold RUN or Shift</div>
-      <div class="hint-row"><b>Fly</b> tap FLY, then hold rise / descend</div>
-    `;
-    this.root.appendChild(this.hint);
-
+    // --- Stats and build stamp ---
     this.stats = document.createElement('div');
     this.stats.className = 'stats';
     this.root.appendChild(this.stats);
@@ -123,6 +112,8 @@ export class HUD {
         <button type="button" data-quality="high">High</button>
         <button type="button" data-quality="ultra">Ultra</button>
       </div>
+      <div class="settings-label speed-label">Move speed <span data-speed-value>1.0×</span></div>
+      <input class="speed-slider" type="range" min="0.5" max="2.5" step="0.1" value="1" data-action="move-speed" aria-label="Move speed">
       <button class="settings-action" type="button" data-action="swipe">Swipe camera: ON</button>
       <button class="settings-action settings-close" type="button" data-action="close">Close</button>
     `;
@@ -152,7 +143,6 @@ export class HUD {
     document.body.appendChild(this.loading);
 
     this._bindControls();
-    this._hintTimer = window.setTimeout(() => this.fadeHint(), 11000);
   }
 
   setActions(actions) {
@@ -183,6 +173,13 @@ export class HUD {
         this.showToast(`Graphics: ${button.textContent}`);
       });
     }
+    const speedSlider = this.settingsPanel.querySelector('[data-action="move-speed"]');
+    const speedValue = this.settingsPanel.querySelector('[data-speed-value]');
+    speedSlider.addEventListener('input', () => {
+      const multiplier = Number(speedSlider.value);
+      speedValue.textContent = `${multiplier.toFixed(1)}×`;
+      this.actions?.onMoveSpeedChange?.(multiplier);
+    });
     this.settingsPanel.querySelector('[data-action="swipe"]').addEventListener('click', (event) => {
       this.actions?.onSwipeToggle?.();
       event.currentTarget.textContent =
@@ -302,10 +299,6 @@ export class HUD {
     this.toast.classList.add('show');
     window.clearTimeout(this._toastTimer);
     this._toastTimer = window.setTimeout(() => this.toast.classList.remove('show'), 1600);
-  }
-
-  fadeHint() {
-    this.hint.classList.add('faded');
   }
 
   ready() {
