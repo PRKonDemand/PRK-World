@@ -127,6 +127,7 @@ export class Player {
 
     if (input.flyMode) {
       this.velocityY = 0;
+      input.consumeJump(); // Do not queue a jump for when flight is switched off.
     } else if (input.consumeJump()) {
       if (this.grounded) {
         this.velocityY = CONFIG.player.jumpSpeed;
