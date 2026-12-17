@@ -72,7 +72,7 @@ async function start() {
         camera.targetHeight = 1.45;
       } else {
         const p = car.position;
-        player.teleport(p.x + 2.8, Math.max(1, p.y), p.z);
+        player.teleport(p.x + 2.8, Math.max(1.05, p.y + 0.55), p.z);
         player.collider.setEnabled(true);
         player.mesh.visible = true;
         car.reset();
@@ -105,6 +105,8 @@ async function start() {
           input.keys.clear();
           input.runHeld = false;
           input.flyVertical = 0;
+          input.accelerateHeld = false;
+          input.brakeHeld = false;
         }
       },
     });
@@ -130,11 +132,12 @@ async function start() {
       river.update(frameDelta);
       trains.update(frameDelta);
       birds.update(frameDelta);
-      sky.update(player.position);
+      const activePosition = driving ? car.position : player.position;
+      sky.update(activePosition);
 
       hud.update({
         fps: engine.fps,
-        position: player.position,
+        position: activePosition,
         grounded: player.grounded,
         swimming: player.swimming,
         flyMode: input.flyMode,
