@@ -19,6 +19,8 @@ export class Input {
     this.flyMode = false;
     this.flyVertical = 0;
     this.moveSpeedMultiplier = 1;
+    this.accelerateHeld = false;
+    this.brakeHeld = false;
 
     this._element = null;
     this._pointers = new Map();
@@ -60,6 +62,8 @@ export class Input {
       this.jumpQueued = false;
       this.flyVertical = 0;
       this.runHeld = false;
+      this.accelerateHeld = false;
+      this.brakeHeld = false;
     });
 
     element.addEventListener('contextmenu', (event) => event.preventDefault());
