@@ -22,8 +22,7 @@ export class Vehicle {
       .setTranslation(position.x, position.y, position.z)
       .setLinearDamping(0.16)
       .setAngularDamping(2.8)
-      .setCcdEnabled(true)
-      .lockRotations(true, true);
+      .setCcdEnabled(true);
     this.body = physics.world.createRigidBody(desc);
     this.collider = physics.world.createCollider(
       this.RAPIER.ColliderDesc.cuboid(0.92, 0.42, 1.78)
