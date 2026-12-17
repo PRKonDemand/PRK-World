@@ -14,6 +14,7 @@ import { createBuildings } from './world/buildings.js';
 import { createTowers } from './world/towers.js';
 import { createBridges } from './world/bridges.js';
 import { createBirds } from './world/birds.js';
+import { createTrains } from './world/trains.js';
 import { mergeStaticGroup } from './world/merge.js';
 
 async function start() {
@@ -38,6 +39,7 @@ async function start() {
     const towers = createTowers(engine.scene, physics);
     const bridges = createBridges(engine.scene, physics);
     const birds = createBirds(engine.scene);
+    const trains = createTrains(engine.scene, physics);
 
     // Collapse the static city into a handful of draw calls (one per
     // material) instead of thousands of individual meshes. Colliders are
@@ -93,6 +95,7 @@ async function start() {
       player.syncVisual(frameDelta);
       camera.update(frameDelta, player.eyePosition, input);
       river.update(frameDelta);
+      trains.update(frameDelta);
       birds.update(frameDelta);
       sky.update(player.position);
 

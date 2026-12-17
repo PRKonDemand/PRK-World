@@ -4,19 +4,30 @@ import * as THREE from '../../vendor/three.module.js';
 import { CONFIG } from '../config.js';
 import { addSolidBox } from './boxes.js';
 import { quatFromEuler } from '../core/math.js';
+import { makeBridgeDeckTexture, makeConcreteTexture } from '../core/textures.js';
 
 export function createBridges(scene, physics) {
   const group = new THREE.Group();
   group.name = 'bridges';
   scene.add(group);
 
-  const deckMaterial = new THREE.MeshStandardMaterial({ color: 0x9aa0a6, roughness: 0.9 });
+  const deckMaterial = new THREE.MeshStandardMaterial({
+    map: makeBridgeDeckTexture(),
+    roughness: 0.82,
+    metalness: 0.04,
+    envMapIntensity: 0.55,
+  });
   const railMaterial = new THREE.MeshStandardMaterial({
     color: 0xd6d9dc,
-    roughness: 0.6,
-    metalness: 0.4,
+    roughness: 0.42,
+    metalness: 0.6,
+    envMapIntensity: 0.8,
   });
-  const pylonMaterial = new THREE.MeshStandardMaterial({ color: 0xc7cbd0, roughness: 0.7 });
+  const pylonMaterial = new THREE.MeshStandardMaterial({
+    map: makeConcreteTexture(),
+    roughness: 0.78,
+    envMapIntensity: 0.45,
+  });
   const cableMaterial = new THREE.LineBasicMaterial({ color: 0x50565c });
 
   const riverHalf = CONFIG.river.halfWidth;
@@ -53,6 +64,7 @@ export function createBridges(scene, physics) {
       h: deckThickness,
       d: width,
       material: deckMaterial,
+      tile: 8,
       parent: group,
     });
 
@@ -84,6 +96,7 @@ export function createBridges(scene, physics) {
         h: deckThickness,
         d: width,
         material: deckMaterial,
+        tile: 8,
         rotation: quatFromEuler(0, 0, -side * angle),
         parent: group,
       });
