@@ -3,7 +3,7 @@
 import * as THREE from '../../vendor/three.module.js';
 
 export class Vehicle {
-  constructor(physics, scene, position = { x: -220, y: 1.05, z: 100 }) {
+  constructor(physics, scene, position = { x: -220, y: 0.55, z: 100 }) {
     this.physics = physics;
     this.RAPIER = physics.RAPIER;
     this.scene = scene;
