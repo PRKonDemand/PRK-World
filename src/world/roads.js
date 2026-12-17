@@ -12,16 +12,22 @@ export function createRoads(scene) {
     color: 0x3a3f45,
     roughness: 0.95,
     metalness: 0.05,
+    polygonOffset: true,
+    polygonOffsetFactor: -2,
+    polygonOffsetUnits: -2,
   });
   const paint = new THREE.MeshStandardMaterial({
     color: 0xd8d3c4,
     roughness: 0.8,
     emissive: 0x1a1a18,
+    polygonOffset: true,
+    polygonOffsetFactor: -3,
+    polygonOffsetUnits: -3,
   });
 
   const group = new THREE.Group();
   group.name = 'roads';
-  const y = 0.04;
+  const y = 0.05;
 
   const coords = [];
   for (let c = -halfExtent; c <= halfExtent; c += blockSize) coords.push(c);
@@ -63,7 +69,7 @@ export function createRoads(scene) {
     for (let z = -halfExtent; z < halfExtent; z += 16) {
       const dash = new THREE.Mesh(dashGeometry, paint);
       dash.rotation.x = -Math.PI / 2;
-      dash.position.set(x, y + 0.01, z);
+      dash.position.set(x, y + 0.035, z);
       group.add(dash);
     }
   }
