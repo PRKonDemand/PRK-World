@@ -4,6 +4,7 @@ import { Engine } from './core/engine.js';
 import { Physics } from './core/physics.js';
 import { Input } from './core/input.js';
 import { Player } from './player/player.js';
+import { Vehicle } from './vehicles/car.js';
 import { ThirdPersonCamera } from './player/camera.js';
 import { HUD } from './ui/hud.js';
 import { createSky } from './world/sky.js';
@@ -53,7 +54,33 @@ async function start() {
     engine.setQuality('high');
 
     const player = new Player(physics, engine.scene, river);
+    const car = new Vehicle(physics, engine.scene);
     const camera = new ThirdPersonCamera(engine.camera, physics, player.collider);
+    let driving = false;
+
+    const toggleDriving = () => {
+      driving = !driving;
+      input.keys.clear();
+      input.setJoystick(0, 0, false);
+      input.accelerateHeld = false;
+      input.brakeHeld = false;
+      if (driving) {
+        player.mesh.visible = false;
+        player.collider.setEnabled(false);
+        camera.playerCollider = car.collider;
+        camera.distance = 10;
+        camera.targetHeight = 1.45;
+      } else {
+        const p = car.position;
+        player.teleport(p.x + 2.8, Math.max(1, p.y), p.z);
+        player.collider.setEnabled(true);
+        player.mesh.visible = true;
+        car.reset();
+        camera.playerCollider = player.collider;
+        camera.targetHeight = 1.1;
+      }
+      return driving;
+    };
 
     let paused = false;
     hud.setActions({
@@ -66,6 +93,10 @@ async function start() {
       onRun: (held) => { input.runHeld = held; },
       onMoveSpeedChange: (multiplier) => { input.moveSpeedMultiplier = multiplier; },
       onJump: () => input.queueJump(),
+      onDriveToggle: () => toggleDriving(),
+      getDriving: () => driving,
+      onAccelerate: (held) => { input.accelerateHeld = held; },
+      onBrake: (held) => { input.brakeHeld = held; },
       onCameraCycle: () => camera.cycleMode(),
       onQuality: (level) => engine.setQuality(level),
       onPauseToggle: (isPaused) => {
@@ -87,13 +118,15 @@ async function start() {
       accumulator = Math.min(accumulator + frameDelta, fixedStep * 5);
 
       while (accumulator >= fixedStep) {
-        player.fixedUpdate(fixedStep, input, camera.yaw);
+        if (driving) car.fixedUpdate(fixedStep, input);
+        else player.fixedUpdate(fixedStep, input, camera.yaw);
         physics.step();
         accumulator -= fixedStep;
       }
 
       player.syncVisual(frameDelta);
-      camera.update(frameDelta, player.eyePosition, input);
+      if (driving) car.syncVisual();
+      camera.update(frameDelta, driving ? car.position : player.eyePosition, input);
       river.update(frameDelta);
       trains.update(frameDelta);
       birds.update(frameDelta);
@@ -108,6 +141,8 @@ async function start() {
         joystick: input.joystick,
         yaw: camera.yaw,
         boats: river.boats,
+        driving,
+        speedKmh: car.speedKmh,
       });
     });
 
