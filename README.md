@@ -61,7 +61,7 @@ src/
     player.js           capsule player + Rapier character controller
     camera.js           third-person camera (swipe to look, pinch to zoom)
   ui/
-    hud.js              hint panel, live stats, build stamp
+    hud.js              mobile gaming HUD, minimap, settings, build stamp
 vendor/
   three.module.js       Three.js r187
   rapier.mjs            Rapier 3D 0.21 (compat build, wasm inlined)
@@ -98,4 +98,5 @@ blocks, PRK Tower and the pearl tower, two bridges, circling birds, a walking
 player with a Rapier character controller, third-person camera with swipe and
 pinch, HUD with a build stamp.
 
-Next: the car and driving, NPC traffic, a minimap, and interiors.
+Mobile gaming HUD, minimap, graphics settings, boats and riverfront
+trains are in. Next: the car and driving, NPC traffic, and interiors.

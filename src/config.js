@@ -1,6 +1,6 @@
 // Central configuration for PRK World. Distances are in metres.
 export const CONFIG = {
-  version: '0.2.0',
+  version: '0.3.0',
   build: '2026.12.16',
   physics: {
     gravity: -24,
