@@ -319,6 +319,7 @@ export class HUD {
   _syncDriving(driving) {
     this.driveControls.hidden = !driving;
     this.flyButton.hidden = driving;
+    this.flightVertical.hidden = driving || !this.actions?.getFlyMode?.();
     this.runButton.hidden = driving;
     this.jumpButton.hidden = driving;
     this.topRight.querySelector('[data-action="drive"]').classList.toggle('active', driving);
@@ -328,7 +329,7 @@ export class HUD {
   _syncFlyButton() {
     const flying = Boolean(this.actions?.getFlyMode?.());
     this.flyButton.classList.toggle('active', flying);
-    this.flightVertical.hidden = !flying;
+    this.flightVertical.hidden = !flying || Boolean(this.actions?.getDriving?.());
   }
 
   showToast(text) {
@@ -363,7 +364,7 @@ export class HUD {
     }
     if (flyMode !== undefined) {
       this.flyButton.classList.toggle('active', Boolean(flyMode));
-      this.flightVertical.hidden = !flyMode;
+      this.flightVertical.hidden = Boolean(driving) || !flyMode;
     }
 
     const now = performance.now();
