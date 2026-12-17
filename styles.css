@@ -499,3 +499,45 @@ body {
     right: 108px;
   }
 }
+
+
+/* ---------- Controllable car ---------- */
+.car-toggle {
+  width: 52px;
+  padding: 0 7px;
+  font-size: 11px !important;
+  font-weight: 900;
+  letter-spacing: .04em;
+}
+.car-toggle.active {
+  background: rgba(53, 182, 255, .42);
+  border-color: var(--neon);
+}
+.drive-controls {
+  position: absolute;
+  right: calc(18px + env(safe-area-inset-right));
+  bottom: calc(26px + env(safe-area-inset-bottom));
+  display: flex;
+  align-items: end;
+  gap: 12px;
+  pointer-events: auto;
+}
+.drive-controls[hidden] { display: none; }
+.drive-pedal {
+  width: 78px;
+  height: 78px;
+  border-radius: 50%;
+  border: 2px solid var(--neon-soft);
+  color: white;
+  font: 900 11px system-ui, sans-serif;
+  letter-spacing: .06em;
+  background: radial-gradient(circle, rgba(20, 40, 66, .7), rgba(8, 16, 30, .9));
+  box-shadow: 0 0 20px rgba(53, 182, 255, .28);
+  touch-action: none;
+}
+.gas-pedal { border-color: rgba(83, 220, 150, .75); }
+.drive-pedal.active { transform: scale(.94); background: rgba(53, 182, 255, .5); }
+@media (max-width: 620px) {
+  .drive-controls { right: 16px; bottom: 22px; gap: 8px; }
+  .drive-pedal { width: 70px; height: 70px; }
+}
