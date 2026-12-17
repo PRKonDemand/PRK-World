@@ -67,7 +67,7 @@ export class Vehicle {
     for (const x of [-0.96, 0.96]) {
       for (const z of [-1.12, 1.12]) {
         const wheel = new THREE.Group();
-        wheel.position.set(x, -0.16, z);
+        wheel.position.set(x, -0.08, z);
         const tire = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.34, 0.2, 20), rubber);
         tire.rotation.z = Math.PI / 2;
         tire.castShadow = true;
