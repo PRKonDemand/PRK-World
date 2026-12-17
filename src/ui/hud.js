@@ -43,6 +43,7 @@ export class HUD {
     this.topRight.innerHTML = `
       <button class="icon-button" type="button" data-action="settings" aria-label="Settings">${ICONS.gear}</button>
       <button class="icon-button" type="button" data-action="camera" aria-label="Camera">${ICONS.camera}</button>
+      <button class="icon-button car-toggle" type="button" data-action="drive" aria-label="Enter or exit car">CAR</button>
       <button class="icon-button" type="button" data-action="pause" aria-label="Pause">${ICONS.pause}</button>
     `;
     this.root.appendChild(this.topRight);
@@ -93,6 +94,14 @@ export class HUD {
     this.runButton.innerHTML = `${ICONS.runner}<span>RUN</span>`;
     this.root.appendChild(this.runButton);
 
+    this.driveControls = document.createElement('div');
+    this.driveControls.className = 'drive-controls';
+    this.driveControls.hidden = true;
+    this.driveControls.innerHTML = `
+      <button class="drive-pedal brake-pedal" type="button">BRAKE</button>
+      <button class="drive-pedal gas-pedal" type="button">GAS</button>
+    `;
+    this.root.appendChild(this.driveControls);
     this.jumpButton = document.createElement('button');
     this.jumpButton.className = 'action-button jump-button';
     this.jumpButton.type = 'button';
@@ -153,6 +162,11 @@ export class HUD {
     this.topRight.querySelector('[data-action="settings"]').addEventListener('click', () => {
       this.settingsPanel.hidden = !this.settingsPanel.hidden;
     });
+    this.topRight.querySelector('[data-action="drive"]').addEventListener('click', () => {
+      const driving = this.actions?.onDriveToggle?.();
+      this._syncDriving(Boolean(driving));
+      this.showToast(driving ? 'Driving mode · joystick to steer' : 'Exited car');
+    });
     this.topRight.querySelector('[data-action="camera"]').addEventListener('click', () => {
       const mode = this.actions?.onCameraCycle?.();
       if (mode) this.showToast(`Camera: ${mode.name}`);
@@ -188,6 +202,20 @@ export class HUD {
     this.settingsPanel.querySelector('[data-action="close"]').addEventListener('click', () => {
       this.settingsPanel.hidden = true;
     });
+
+    const bindPedal = (selector, action) => {
+      const button = this.driveControls.querySelector(selector);
+      const stop = () => { button.classList.remove('active'); this.actions?.[action]?.(false); };
+      button.addEventListener('pointerdown', (event) => {
+        event.preventDefault(); button.setPointerCapture?.(event.pointerId);
+        button.classList.add('active'); this.actions?.[action]?.(true);
+      });
+      button.addEventListener('pointerup', stop);
+      button.addEventListener('pointercancel', stop);
+      button.addEventListener('lostpointercapture', stop);
+    };
+    bindPedal('.gas-pedal', 'onAccelerate');
+    bindPedal('.brake-pedal', 'onBrake');
 
     this.flyButton.addEventListener('click', () => {
       this.actions?.onFlyToggle?.();
@@ -288,6 +316,15 @@ export class HUD {
     }
   }
 
+  _syncDriving(driving) {
+    this.driveControls.hidden = !driving;
+    this.flyButton.hidden = driving;
+    this.runButton.hidden = driving;
+    this.jumpButton.hidden = driving;
+    this.topRight.querySelector('[data-action="drive"]').classList.toggle('active', driving);
+    this.topRight.querySelector('[data-action="drive"]').textContent = driving ? 'EXIT' : 'CAR';
+  }
+
   _syncFlyButton() {
     const flying = Boolean(this.actions?.getFlyMode?.());
     this.flyButton.classList.toggle('active', flying);
@@ -313,7 +350,8 @@ export class HUD {
   }
 
   update(state) {
-    const { fps, position, grounded, swimming, flyMode, joystick, yaw, boats } = state;
+    const { fps, position, grounded, swimming, flyMode, joystick, yaw, boats, driving, speedKmh } = state;
+    if (driving !== undefined) this._syncDriving(Boolean(driving));
 
     // Mirror canvas-touch joystick movement on the visible knob.
     if (this._joyPointerId === null && joystick) {
@@ -332,7 +370,7 @@ export class HUD {
     if (now - this._lastStatsAt < 100) return;
     this._lastStatsAt = now;
 
-    const mode = flyMode ? 'flying' : swimming ? 'swimming' : grounded ? 'on foot' : 'in the air';
+    const mode = driving ? `driving ${speedKmh || 0} km/h` : flyMode ? 'flying' : swimming ? 'swimming' : grounded ? 'on foot' : 'in the air';
     this.stats.textContent =
       `${fps} fps · ${mode} · ` +
       `x ${position.x.toFixed(0)} y ${position.y.toFixed(1)} z ${position.z.toFixed(0)}`;
